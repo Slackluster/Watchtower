@@ -1179,7 +1179,7 @@ function app:SetSelected()
 	end
 end
 
-function app:ReIndexTable(tbl)
+function app:ReIndexTable(tbl, skipUpdate)
 	table.sort(tbl, function(a, b)
 		if a and b then
 			if a.flagID then
@@ -1198,7 +1198,7 @@ function app:ReIndexTable(tbl)
 		end
 	end
 
-	app:UpdateStatusList()
+	if not skipUpdate then app:UpdateStatusList() end
 end
 
 function app:MoveTableEntry(old, target)
@@ -1210,20 +1210,22 @@ function app:MoveTableEntry(old, target)
 	if old.flagID == 0 then
 		app.FlagsList.SelFlag = 0
 		app.Flags[old.groupID].groupID = target.groupID + 0.5
-		app:ReIndexTable(app.Flags)
+		app:ReIndexTable(app.Flags, true)
 	elseif old.groupID == target.groupID then
 		app.FlagsList.SelFlag = target.flagID
 		app.Flags[old.groupID].flags[old.flagID].flagID = target.flagID + 0.5
-		app:ReIndexTable(app.Flags[old.groupID].flags)
+		app:ReIndexTable(app.Flags[old.groupID].flags, true)
 	else
 		app.FlagsList.SelFlag = target.flagID + 1
 		local flag = table.remove(app.Flags[old.groupID].flags, old.flagID)
 		table.insert(app.Flags[target.groupID].flags, flag)
 		app.Flags[target.groupID].flags[#app.Flags[target.groupID].flags].flagID = target.flagID + 0.5
-		app:ReIndexTable(app.Flags[old.groupID].flags)
-		app:ReIndexTable(app.Flags[target.groupID].flags)
+		app:ReIndexTable(app.Flags[old.groupID].flags, true)
+		app:ReIndexTable(app.Flags[target.groupID].flags, true)
 		if target.groupID ~= 1 then app:RegisterEvents(flag, true) end
 	end
+
+	app:UpdateStatusList()
 
 	for i = 2, #app.Flags do
 		app:ShowTracker(i)
